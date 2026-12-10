@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>兒時記趣｜物外之趣密室逃脫</title>
+<meta name="claude:search" content="國中國文〈兒時記趣〉（沈復）的網頁版密室逃脫解謎遊戲。學生在平板上依序進入四間房間，完成配對、排序、分類與選擇題，取得數字碎片，再依課文段落順序輸入寶盒密碼，最後以延伸閱讀比較與誇飾寫作通關。含計時、罰時、提示與教師設定。也可稱為國文課堂闖關遊戲、escape room。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--night:#17303c;--night2:#21424f;--net:#eef4f2;--net2:#dbe7e4;--mist:#7f9fae;--crane:#d6342c;--moss:#5d8a46;--earth:#8a6a4a;--ink:#14232b;--gold:#d9a53a;--serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--night);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.6}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+body{background:radial-gradient(1200px 700px at 80% -10%,#2f5b6b 0,transparent 60%),radial-gradient(900px 600px at 0% 110%,#12262f 0,transparent 60%),var(--night);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:linear-gradient(45deg,#fff 1px,transparent 1px),linear-gradient(-45deg,#fff 1px,transparent 1px);background-size:26px 26px}
+#app{position:relative;max-width:1180px;margin:0 auto;padding:0 20px 40px}
+.hide{display:none!important}
+.btn{border:0;border-radius:14px;padding:14px 26px;min-height:56px;font-weight:700;background:var(--net);color:var(--ink);box-shadow:0 3px 0 var(--mist)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--mist)}
+.btn.primary{background:var(--crane);color:#fff;box-shadow:0 3px 0 #8f1f1a}
+.btn.primary:active{box-shadow:0 1px 0 #8f1f1a}
+.btn.ghost{background:transparent;color:var(--net);box-shadow:none;border:2px solid #ffffff55}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.title-screen{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 0;color:var(--net)}
+.title-screen .stack{max-width:760px}
+.crane-mark{width:96px;height:96px;margin:0 auto 10px;display:block}
+.title-screen h1{font-family:var(--serif);font-weight:900;font-size:clamp(40px,7vw,68px);line-height:1.15;margin:.1em 0;letter-spacing:.08em}
+.title-screen .sub{font-family:var(--serif);font-size:24px;color:#bcd3dc;margin:0 0 28px}
+.title-screen .story{background:#ffffff14;border:1px solid #ffffff2a;border-radius:18px;padding:20px 26px;text-align:left;font-size:19px;color:#e4eef0}
+.title-screen .story b{color:var(--gold)}
+.title-screen .row{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:24px}
+.title-screen input{font:inherit;padding:13px 16px;border-radius:12px;border:2px solid #ffffff55;background:#ffffff1c;color:#fff;min-width:240px;text-align:center}
+.title-screen input::placeholder{color:#bcd3dc}
+</style>
+<main id="app">
+  <section id="vTitle" class="title-screen">
+    <div class="stack">
+      <svg class="crane-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 62 Q30 20 52 54 Q60 30 92 24 Q70 46 64 70 Q52 66 44 78 Q40 60 8 62Z" fill="#eef4f2"/><path d="M52 54 Q50 40 56 28" stroke="#eef4f2" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="56" cy="27" r="4.5" fill="#d6342c"/></svg>
+      <h1>兒時記趣</h1>
+      <p class="sub">物外之趣・密室逃脫</p>
+      <div class="story">
+        你睡在沈復的素帳裡，醒來時，房間已經被他的想像力鎖住了。<br>
+        每間房間可以任選順序，每間解開後會得到一枚<b>數字碎片</b>。碎片集齊後，再依<b>課文段落順序</b>排好，才打得開寶盒。<br>
+        答錯會被罰時，提示也要扣時間，大家分工合作吧。
+      </div>
+      <div class="row" id="titleRow"></div>
+      <p id="netStatus" style="font-size:16px;color:#9fbcc6;margin-top:14px"></p>
+    </div>
+  </section>
+  <div id="vGame" class="hide"></div>
+</main>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 0;margin-bottom:8px;background:linear-gradient(var(--night) 70%,transparent)}
+.bar .t{flex:1;font-family:var(--serif);font-weight:700;font-size:22px;color:var(--net);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{border:2px solid #ffffff44;background:#ffffff14;color:var(--net);border-radius:999px;padding:6px 16px;min-height:48px;font-weight:700;white-space:nowrap}
+.chip.time{font-variant-numeric:tabular-nums;min-width:110px;text-align:center}
+.chip:disabled{opacity:.4}
+.chip.time:disabled{opacity:1}
+.card{background:var(--net);border-radius:22px;padding:26px 30px;box-shadow:0 12px 30px #0006;position:relative}
+.card h2{font-family:var(--serif);font-weight:900;font-size:28px;margin:0 0 6px}
+.muted{color:#4d6470;font-size:17px}
+.hub-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.door{background:var(--net);border:0;border-radius:22px;padding:0;text-align:left;overflow:hidden;box-shadow:0 12px 26px #0006;display:grid;grid-template-columns:150px 1fr;min-height:150px;transition:transform .15s}
+.door:active{transform:scale(.985)}
+.door .pic{background:var(--night2);display:grid;place-items:center;padding:8px}
+.door .pic svg{width:100%;height:auto}
+.door .tx{padding:16px 18px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.door .nm{font-family:var(--serif);font-weight:900;font-size:24px}
+.door .st{font-size:17px;color:#4d6470}
+.door.done{background:#dcebd6}
+.door.done .st{color:#2f5a1e;font-weight:700}
+.key{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--crane);color:#fff;font-family:var(--serif);font-weight:900;font-size:28px;margin-right:8px;vertical-align:middle}
+.chest{margin-top:18px;display:flex;align-items:center;gap:20px;background:linear-gradient(135deg,#3b2c1d,#5a4126);color:#f4e6c4;border-radius:22px;padding:22px 28px;box-shadow:0 12px 26px #0006}
+.chest h2{font-family:var(--serif);font-size:26px;margin:0}
+.chest p{margin:2px 0 0;font-size:17px;color:#e6d4a8}
+.chest .btn{margin-left:auto}
+.room{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+.side{background:var(--night2);border-radius:22px;padding:16px;color:var(--net);position:sticky;top:76px}
+.side svg{width:100%;height:auto;border-radius:14px;background:#17303c}
+.side p{font-size:17px;margin:12px 4px 4px;color:#d6e4e8}
+.dots{display:flex;gap:8px;margin:12px 4px 0}
+.dots i{flex:1;height:10px;border-radius:6px;background:#ffffff33}
+.dots i.on{background:var(--gold)}
+.dots i.now{background:var(--crane)}
+.qa{font-size:21px;margin:10px 0 16px}
+.badge{display:inline-block;background:var(--ink);color:var(--net);border-radius:8px;padding:2px 12px;font-size:16px;font-weight:700;margin-bottom:6px}
+.hintbox{background:#fff4d6;border-left:6px solid var(--gold);padding:12px 16px;border-radius:10px;margin:14px 0;font-size:18px}
+.ok{background:#dcebd6;border-left:6px solid var(--moss);padding:12px 16px;border-radius:10px;margin:14px 0;font-size:18px}
+.bad{background:#fde3df;border-left:6px solid var(--crane);padding:12px 16px;border-radius:10px;margin:14px 0;font-size:18px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}
+.pick{display:block;width:100%;text-align:left;border:2px solid var(--net2);background:#fff;border-radius:14px;padding:12px 16px;min-height:56px;margin-bottom:10px;transition:background .15s}
+.pick.sel{border-color:var(--crane);background:#fff0ee}
+.pick.done{border-color:var(--moss);background:#dcebd6;color:#2f5a1e;pointer-events:none}
+.pick.off{opacity:.4;text-decoration:line-through;pointer-events:none}
+.pick.right{border-color:var(--moss);background:#dcebd6}
+.slots{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:14px}
+.slot{display:flex;gap:12px;align-items:center;min-height:56px;border:2px dashed #9db6bf;border-radius:14px;padding:6px 12px;background:#ffffff90}
+.slot .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px}
+.slot .pick{margin:0;flex:1}
+.pool{display:flex;flex-wrap:wrap;gap:10px}
+.pool .pick{width:auto;margin:0}
+.crow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:8px 10px 8px 16px;margin-bottom:10px;border:2px solid var(--net2)}
+.crow .cs{display:flex;gap:6px;flex-wrap:wrap}
+.crow .cs button{border:2px solid var(--net2);background:var(--net);border-radius:10px;padding:6px 14px;min-height:46px;font-weight:700;font-size:17px}
+.crow .cs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:420px;margin:12px 0}
+.keypad button{border:0;background:#fff;border-radius:12px;min-height:60px;font-size:28px;font-family:var(--serif);font-weight:700;box-shadow:0 3px 0 var(--net2)}
+.keypad button:active{transform:translateY(2px)}
+.disp{display:flex;gap:10px;margin:8px 0}
+.disp b{width:64px;height:76px;border-radius:12px;background:var(--ink);color:var(--gold);display:grid;place-items:center;font-family:var(--serif);font-size:42px}
+.disp small{display:block;text-align:center;font-size:13px;color:#4d6470;margin-top:4px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;padding:12px 24px;border-radius:999px;font-weight:700;box-shadow:0 8px 20px #0007;animation:tp .25s}
+.toast.bad{background:var(--crane)}
+@keyframes tp{from{opacity:0;transform:translate(-50%,-10px)}}
+.lock{position:absolute;inset:0;background:#14232bee;color:#fff;border-radius:22px;display:grid;place-items:center;text-align:center;z-index:5}
+.lock b{font-family:var(--serif);font-size:72px;color:var(--gold);display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,94vw);background:var(--net);z-index:50;box-shadow:-10px 0 30px #0008;overflow:auto;padding:22px 26px 40px}
+.drawer h3{font-family:var(--serif);font-size:26px;margin:0 0 10px}
+.drawer .para{font-family:var(--serif);font-size:21px;line-height:2;margin:0 0 14px;text-indent:0}
+.drawer .para .pn{display:inline-block;background:var(--ink);color:#fff;font-family:var(--sans);font-size:14px;border-radius:6px;padding:0 8px;margin-right:8px;line-height:1.6;vertical-align:middle}
+.fn{border:0;background:var(--crane);color:#fff;border-radius:50%;width:30px;height:30px;font-size:15px;padding:0;vertical-align:super;margin:0 2px;font-family:var(--sans)}
+.passage{background:#fff;border:2px solid var(--net2);border-radius:14px;padding:14px 18px;margin:0 0 16px}
+.passage .pt{font-family:var(--serif);font-size:21px;line-height:2}
+.notebox{position:sticky;bottom:0;background:#fff4d6;border-top:4px solid var(--gold);padding:12px 16px;border-radius:10px 10px 0 0;font-size:18px;margin-top:10px}
+.modal{position:fixed;inset:0;z-index:70;background:#0009;display:grid;place-items:center;padding:20px}
+.modal .card{max-width:560px;width:100%}
+.modal label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}
+.modal input[type=number]{font:inherit;width:90px;padding:8px;border-radius:8px;border:2px solid var(--net2)}
+.modal input[type=checkbox]{width:28px;height:28px}
+textarea.wr{width:100%;min-height:130px;font:inherit;font-size:21px;padding:14px;border-radius:14px;border:2px solid #9db6bf;resize:vertical;background:#fff;font-family:var(--serif)}
+.objtag{display:inline-block;background:var(--crane);color:#fff;border-radius:10px;padding:4px 14px;font-weight:700;font-family:var(--serif);font-size:24px}
+.win{text-align:center;color:var(--net);padding:30px 0}
+.win .seal{width:150px;height:150px;border-radius:18px;background:var(--crane);color:#fff;display:grid;place-items:center;margin:0 auto 18px;font-family:var(--serif);font-weight:900;font-size:56px;letter-spacing:.1em;transform:rotate(-6deg);box-shadow:0 8px 0 #8f1f1a}
+.win h1{font-family:var(--serif);font-weight:900;font-size:44px;margin:0}
+.stats{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:22px 0}
+.stats div{background:#ffffff18;border:1px solid #ffffff33;border-radius:16px;padding:12px 26px;min-width:150px}
+.stats b{display:block;font-family:var(--serif);font-size:34px;color:var(--gold)}
+.sentence{background:var(--net);color:var(--ink);border-radius:18px;padding:18px 24px;font-family:var(--serif);font-size:22px;max-width:760px;margin:0 auto;text-align:left}
+@media (max-width:860px){.room{grid-template-columns:1fr}.side{position:static}.hub-grid{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.chest{flex-wrap:wrap}.bar .t{font-size:18px}}
+</style>
+
+<script>
+/* ===================== 老師可調整的設定 ===================== */
+const DEFAULT_SET = {
+  pin: '1234',        // 老師密碼（驗收創作、開啟設定用）
+  hints: 3,           // 全場提示次數
+  hintCost: 30,       // 每次提示加罰秒數
+  wrongCost: 10,      // 每次答錯加罰秒數
+  lockAfter: 3,       // 同一步驟連錯幾次會被鎖住
+  lockSecs: 20,       // 鎖住秒數
+  textAllowed: true,  // 可否翻課文（false＝閉書模式）
+  starGold: 25,       // 三星時間（分鐘）
+  starSilver: 35      // 兩星時間（分鐘）
+};
+let CODE = '3542';  // 內建題庫的寶盒密碼；連上線上題庫後會依「房間」分頁自動計算
+
+/* ===================== 線上題庫與成績回傳 =====================
+   把 Apps Script「網頁應用程式」網址貼在下面的引號裡。
+   留空＝離線模式，使用本檔內建題目，不回傳成績。
+   也可以在網址後面加 ?api=網址 臨時指定。 */
+const API_URL = 'https://script.google.com/macros/s/AKfycbznXVo2hYr2DVOjT8cUTwqyV96LukvYLdXO3ltSeeXckS7g4G3gK9h91-nwW76KbDtfyQ/exec';
+const API = (()=>{ try{ return new URLSearchParams(location.search).get('api') || API_URL; }catch(e){ return API_URL; } })();
+
+/* ===================== 課文與注釋 ===================== */
+const PARAS = [
+ '余憶童稚時，能張目對日，明察秋毫①。見藐小微物②，必細察其紋理，故時有物外之趣③。',
+ '夏蚊成雷④，私擬⑤作群鶴舞空，心之所向⑥，則或千或百⑦，果然鶴也。昂首⑧觀之，項為之強⑨。又留蚊於素帳⑩中，徐噴以煙⑪，使之沖煙飛鳴，作青雲白鶴觀⑫，果如鶴唳⑬雲端，為之怡然稱快⑭。',
+ '又常於土牆凹凸處、花臺小草叢雜處，蹲其身，使與臺齊。定神細視，以叢草為林，蟲蟻為獸；以土礫凸者為丘，凹者為壑⑮。神遊⑯其中，怡然自得。',
+ '一日，見二蟲鬥草間，觀之，興正濃，忽有龐然⑰大物，拔山倒樹而來，蓋⑱一癩蝦蟆也。舌一吐而二蟲盡為所吞⑲。余年幼，方出神，不覺呀然⑳驚恐。神定，捉蝦蟆，鞭數十，驅之別院。'
+];
+const NOTES = {
+'①':'明察秋毫：視力很好，能看見極微小的東西。秋毫，鳥獸在秋天新長的細毛，比喻極微小的東西。',
+'②':'藐小微物：極細小的物品。藐，音ㄇㄧㄠˇ，細小。',
+'③':'物外之趣：事物本身以外的樂趣。',
+'④':'夏蚊成雷：夏天的蚊子成群飛舞，嗡嗡聲好像雷鳴一般。',
+'⑤':'私擬：私自比擬。',
+'⑥':'心之所向：內心所想到的。向，往、到。',
+'⑦':'或千或百：形容數目很多。',
+'⑧':'昂首：抬頭。昂，音ㄤˊ。',
+'⑨':'項為之強：脖子因此僵硬了。項，脖子的後部。為，音ㄨㄟˋ，因為。強，音ㄐㄧㄤˋ，僵硬。',
+'⑩':'素帳：白色的蚊帳。素，白色的。',
+'⑪':'徐噴以煙：用煙慢慢的噴（蚊子）。徐，緩慢。以，用。',
+'⑫':'作青雲白鶴觀：當作是白鶴在青雲中飛舞來看。',
+'⑬':'唳：音ㄌㄧˋ，鳥類高聲鳴叫。',
+'⑭':'怡然稱快：高興叫好。',
+'⑮':'壑：音ㄏㄨㄛˋ，山谷。',
+'⑯':'神遊：在想像中遊歷某地。',
+'⑰':'龐然：巨大的樣子。龐，音ㄆㄤˊ。',
+'⑱':'蓋：此指「原來是」。',
+'⑲':'盡為所吞：全部被（癩蝦蟆）吞食了。為，音ㄨㄟˊ，被。',
+'⑳':'呀然：吃驚的樣子。呀，音ㄒㄧㄚ。'
+};
+
+/* ===================== 場景小圖（SVG） ===================== */
+const SCENE = {
+eye:`<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#17303c"/><circle cx="40" cy="34" r="15" fill="#d9a53a"/><g stroke="#d9a53a" stroke-width="4" stroke-linecap="round"><path d="M40 8v8M40 52v8M14 34h8M58 34h8M22 16l6 6M52 46l6 6M58 16l-6 6M28 46l-6 6"/></g><path d="M52 92Q120 34 188 92Q120 150 52 92Z" fill="#eef4f2" stroke="#7f9fae" stroke-width="4"/><circle cx="120" cy="92" r="27" fill="#2d6a7a"/><circle cx="120" cy="92" r="13" fill="#0c1a20"/><circle cx="130" cy="82" r="6" fill="#fff"/><g stroke="#7f9fae" stroke-width="3" stroke-linecap="round"><path d="M70 56l-8-10M120 44v-12M170 56l8-10"/></g><circle cx="196" cy="118" r="20" fill="#ffffff22" stroke="#d9a53a" stroke-width="6"/><path d="M210 132l20 18" stroke="#d9a53a" stroke-width="8" stroke-linecap="round"/></svg>`,
+net:`<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#17303c"/><path d="M60 14h120l34 130H26Z" fill="#eef4f2" opacity=".9"/><g stroke="#b9ccd1" stroke-width="1.5" opacity=".9"><path d="M70 14l-30 130M90 14l-18 130M110 14l-6 130M130 14l6 130M150 14l18 130M170 14l30 130"/><path d="M52 50h136M42 90h156M34 120h172"/></g><g fill="none" stroke="#17303c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M82 52q10-14 18 0q8-14 18 0"/><path d="M130 76q8-12 15 0q7-12 15 0"/><path d="M96 104q8-12 14 0q7-12 14 0"/></g><circle cx="126" cy="38" r="3.5" fill="#d6342c"/><circle cx="143" cy="64" r="3" fill="#d6342c"/><path d="M44 140q-22-26-2-44q18-16 2-34" fill="none" stroke="#7f9fae" stroke-width="6" stroke-linecap="round" opacity=".8"/></svg>`,
+wall:`<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#17303c"/><path d="M0 70Q40 54 70 66T140 60T240 68V150H0Z" fill="#8a6a4a"/><path d="M0 100Q60 88 110 100T240 96V150H0Z" fill="#6f523a"/><g fill="#5d8a46"><path d="M10 120l8-52l8 52zM30 124l10-62l10 62zM56 122l8-46l8 46zM88 126l12-70l12 70zM120 124l8-50l8 50zM150 122l10-60l10 60zM182 126l9-48l9 48zM208 122l8-54l8 54z"/></g><g fill="#3c5e2b"><path d="M20 126l6-34l6 34zM100 128l8-40l8 40zM166 128l7-36l7 36z"/></g><circle cx="76" cy="132" r="4" fill="#14232b"/><circle cx="132" cy="136" r="4" fill="#14232b"/><circle cx="196" cy="134" r="4" fill="#14232b"/><circle cx="195" cy="28" r="14" fill="#d9a53a" opacity=".85"/></svg>`,
+toad:`<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#17303c"/><path d="M0 128h240v22H0Z" fill="#3c5e2b"/><g fill="#5d8a46"><path d="M8 132l6-30l6 30zM40 134l7-36l7 36zM200 132l6-34l6 34z"/></g><ellipse cx="130" cy="96" rx="78" ry="48" fill="#6f7f3d"/><g fill="#55652c"><circle cx="100" cy="76" r="9"/><circle cx="144" cy="70" r="11"/><circle cx="176" cy="92" r="8"/><circle cx="116" cy="112" r="9"/></g><circle cx="92" cy="58" r="16" fill="#eef4f2"/><circle cx="168" cy="58" r="16" fill="#eef4f2"/><circle cx="96" cy="60" r="8" fill="#0c1a20"/><circle cx="164" cy="60" r="8" fill="#0c1a20"/><path d="M78 108Q130 136 182 108" stroke="#2b3414" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="34" cy="122" r="5" fill="#eef4f2"/><circle cx="52" cy="124" r="5" fill="#d9a53a"/></svg>`,
+duck:`<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#17303c"/><path d="M0 128h240v22H0Z" fill="#21424f"/><ellipse cx="96" cy="108" rx="62" ry="30" fill="#eef4f2"/><path d="M60 100q-14-8-24 4q12 10 28 6Z" fill="#dbe7e4"/><path d="M128 96q34-6 30-40q-2-22 14-26" fill="none" stroke="#eef4f2" stroke-width="18" stroke-linecap="round"/><circle cx="176" cy="32" r="16" fill="#eef4f2"/><path d="M188 30l30 6l-30 12Z" fill="#d9a53a"/><circle cx="176" cy="28" r="3.5" fill="#0c1a20"/><path d="M70 112q26 14 54 0" stroke="#b9ccd1" stroke-width="3" fill="none"/><circle cx="214" cy="112" r="5" fill="#d6342c"/></svg>`
+};
+
+/* ===================== 關卡內容 ===================== */
+let ROOMS = [
+ { id:'eye', name:'童年的眼睛', scene:'eye', digit:'3',
+   blurb:'陽光刺眼，你卻盯著一粒灰塵不放。牆上有四個格子，寫著這間房的規則。',
+   steps:[
+    { type:'match', title:'注釋鎖', q:'把詞語和它的意思連起來。有兩個意思是多餘的。',
+      pairs:[['明察秋毫','視力很好，能看見極微小的東西'],['藐小微物','極細小的物品'],['物外之趣','事物本身以外的樂趣'],['夏蚊成雷','蚊子成群飛舞，嗡嗡聲像雷鳴'],['怡然稱快','高興叫好'],['神遊','在想像中遊歷某地']],
+      extras:['吃驚的樣子','巨大的樣子'],
+      hint:'先連最有把握的。「秋毫」是鳥獸秋天新長的細毛，比喻很小的東西。' },
+    { type:'choice', title:'結構鎖', q:'全文四段，分成「總說」與「分述」。這一段是總說，它在全文裡負責什麼？',
+      opts:['交代作者能時常體會「物外之趣」的原因，統領全文','舉出第一項物外之趣的實例','寫出事情的結局和作者的感想','轉折，引出和前文相反的情緒'], ans:0,
+      explain:'總說先講「眼力好、愛細察」，所以才有後面分述的三件趣事。',
+      hint:'這段沒有講任何一件具體的事，只講「為什麼會有趣」。' },
+    { type:'digit', title:'碎片之鎖', q:'「分述」部分，作者一共舉出幾項「物外之趣」？答案就是這間房的數字碎片。', ans:'3',
+      hint:'分述從第二段開始，到最後一段結束。' }
+   ]},
+ { id:'net', name:'素帳與白鶴', scene:'net', digit:'5',
+   blurb:'白色蚊帳裡煙霧繚繞，嗡嗡聲像打雷。你抬頭看久了，脖子好痠。',
+   steps:[
+    { type:'order', title:'句序鎖', q:'這段文字被打散了。點選片段，依課文順序排好。',
+      items:['夏蚊成雷，私擬作群鶴舞空','心之所向，則或千或百，果然鶴也','昂首觀之，項為之強','又留蚊於素帳中，徐噴以煙','使之沖煙飛鳴，作青雲白鶴觀','果如鶴唳雲端，為之怡然稱快'],
+      hint:'開頭是「夏蚊成雷」，結尾是「怡然稱快」。「又留蚊於素帳中」的「又」表示這是第二個動作。' },
+    { type:'classify', title:'修辭鎖', q:'這些句子用了什麼手法？誇飾是故意誇大，譬喻是把甲說成乙。寫實的細節兩者都不是。',
+      cats:['誇飾','譬喻','都不是'],
+      items:[['夏蚊成雷',0],['群鶴舞空',1],['拔山倒樹而來',0],['鶴唳雲端',1],['項為之強',2],['留蚊於素帳中',2]],
+      hint:'「夏蚊成雷」是把聲音放大。「群鶴舞空」是把蚊子說成鶴。「拔山倒樹而來」在第四段。' },
+    { type:'choice', title:'心情鎖', q:'「昂首觀之，項為之強」這句話，最能看出作者怎樣？',
+      opts:['對蚊子曼妙的舞姿大聲讚嘆','想用科學方法研究蚊子','沉浸在想像裡，看到忘了脖子痠','為了滿足強烈的好奇心而做實驗'], ans:2,
+      explain:'脖子都僵硬了還在看，表示他完全沉浸在「群鶴舞空」的想像裡。',
+      hint:'「項為之強」是看太久的結果。看這麼久，是因為什麼？' },
+    { type:'digit', title:'碎片之鎖', q:'你剛排好的六個片段裡，含有「使之沖煙飛鳴」的那一片排第幾位？答案就是這間房的數字碎片。', ans:'5',
+      hint:'回頭看你排好的順序，從上往下數。' }
+   ]},
+ { id:'wall', name:'花臺山林', scene:'wall', digit:'4',
+   blurb:'你蹲在花臺邊，視線和草尖一樣高。腳邊的土牆，忽然變成一整片山林。',
+   steps:[
+    { type:'match', title:'想像鎖', q:'作者把眼前的實物，想像成什麼景物？連起來。有兩個選項是多餘的。',
+      pairs:[['叢草','林'],['蟲蟻','獸'],['土礫凸起處','丘'],['土礫凹陷處','壑']],
+      extras:['河','雲'],
+      hint:'「以叢草為林，蟲蟻為獸；以土礫凸者為丘，凹者為壑」。' },
+    { type:'choice', title:'視角鎖', q:'作者為什麼要「蹲其身，使與臺齊」？',
+      opts:['怕被蚊子叮到','讓視線和草蟲同高，才能像走進森林一樣觀察','想找躲起來的癩蝦蟆','累了，找地方休息'], ans:1,
+      explain:'蹲下來，視線貼近地面，小草才像樹林、蟲蟻才像野獸。這是「趣」的來源。',
+      hint:'「與臺齊」是和花臺一樣高。這樣看出去，會是什麼樣的畫面？' },
+    { type:'choice', title:'推理鎖', q:'根據這段文字，下列哪一個最不可能出現在作者的「想像世界」裡？',
+      opts:['雲遊的仙人','起伏的山谷','凶猛的獅虎','茂密的森林'], ans:0,
+      explain:'課文只有林、獸、丘、壑。「仙人」完全沒有線索，所以最不可能。',
+      hint:'逐一對照：林＝森林，獸＝獅虎，壑＝山谷。剩下哪個沒有出現？' },
+    { type:'digit', title:'碎片之鎖', q:'這段裡，作者一共把幾樣現實的東西，想像成別的景物？答案就是這間房的數字碎片。', ans:'4',
+      hint:'數一數你剛才連了幾組，不含多餘的選項。' }
+   ]},
+ { id:'toad', name:'草間二蟲', scene:'toad', digit:'2',
+   blurb:'兩隻小蟲在草間打架，你看得正入迷。地面忽然震動，有個巨大的影子逼近了。',
+   steps:[
+    { type:'order', title:'情緒鎖', q:'作者的心情一路變化。點選片段，依時間順序排好。',
+      items:['看二蟲相鬥，興致正濃','癩蝦蟆突然出現，吞掉二蟲，作者呀然驚恐','驚魂甫定，回過神來','氣惱蝦蟆破壞興致，捉來鞭打並趕走'],
+      hint:'先是開心，再被嚇到，然後冷靜，最後生氣。' },
+    { type:'choice', title:'語氣鎖', q:'課文有「怡然」和「呀然」，唸起來語氣完全不同。哪一句應該用「驚嚇」的語氣唸？',
+      opts:['為之怡然稱快','不覺呀然驚恐','神遊其中，怡然自得','觀之，興正濃'], ans:1,
+      explain:'「呀然」是吃驚的樣子，唸的時候要急促、聲音往上提。「怡然」是愉快放鬆。',
+      hint:'注釋⑳：呀然，吃驚的樣子。' },
+    { type:'choice', title:'誇飾鎖', q:'「忽有龐然大物，拔山倒樹而來」，作者為什麼用誇飾？',
+      opts:['說明癩蝦蟆真的拔起了樹木','表現癩蝦蟆的出場氣勢驚人，也呈現小孩眼中的巨大感','提醒讀者山林裡有危險動物','想證明自己的力氣比癩蝦蟆大'], ans:1,
+      explain:'癩蝦蟆對小蟲和小孩來說，簡直像巨人。誇飾讓畫面更有衝擊力。',
+      hint:'蝦蟆不可能真的拔山倒樹，所以這是故意誇大。誇大是為了讓人感覺到什麼？' },
+    { type:'digit', title:'碎片之鎖', q:'「舌一吐而二蟲盡為所吞」，被吞掉的蟲一共幾隻？答案就是這間房的數字碎片。', ans:'2',
+      hint:'看句子裡的數字。' }
+   ]}
+];
+let ORDER = ['eye','net','wall','toad']; // 對應第一～第四段
+ROOMS.forEach((r,i)=>r.para=i+1);
+let OBJECTS = [
+ {show:'飄在陽光裡的粉筆灰',key:'粉筆灰'},{show:'窗外落下的雨滴',key:'雨'},{show:'便當冒出的熱氣',key:'熱氣'},{show:'天花板的日光燈',key:'日光燈'},{show:'操場上吹過的風',key:'風'}
+];
+let EXT = {
+ text:'年長思之，二蟲之鬥，蓋[1]圖奸不從也[2]，古語云「奸近殺」[3]，蟲亦然耶？貪此生涯[4]，卵為蚯蚓所哈（吳俗稱陽曰卵），腫不能便[5]，捉鴨開口哈之[6]，婢嫗偶釋手，鴨顛其頸作吞噬狀，驚而大哭，傳為語柄。此皆幼時閒情也。',
+ notes:{1:'蓋：大概是。',2:'圖奸不從：一方存心不軌，另一方不肯順從。',3:'奸近殺：古語，意思是不正當的行為，容易引來殺身之禍。',4:'貪此生涯：沉迷於這樣的樂事。',5:'腫不能便：腫得沒辦法小便。',6:'捉鴨開口哈之：民間偏方，抓來鴨子，讓牠張開嘴對著腫處呵氣。'}
+};
+let BOSS = {
+ id:'boss', name:'年長思之', scene:'duck',
+ blurb:'寶盒裡是《浮生六記》接在課文後面、課本沒收錄的一段。長大後的沈復，回頭想起了更多童年糗事。',
+ steps:[
+  { type:'match', passage:true, title:'古文解碼', q:'這是課文後面沒收錄的文字。讀完原文，把詞語和意思連起來。有兩個意思是多餘的。',
+    pairs:[['年長思之','長大後回想這件事'],['婢嫗','女僕和老婦人'],['釋手','放開手、鬆手'],['顛','搖動、晃動'],['語柄','被拿來談笑的話題']],
+    extras:['高興叫好','吃驚的樣子'],
+    hint:'把詞語放回原句，用上下文猜。「婢嫗偶釋手，鴨顛其頸」是在說抓著鴨子的人突然怎麼了，鴨子又怎麼了。' },
+  { type:'order', passage:true, title:'事件鎖', q:'這段文字裡的事情，依發生順序排好。',
+    items:['作者長大後，回想起二蟲相鬥的原因','作者沉迷看蟲，被蚯蚓呵氣而腫得無法小便','大人抓來鴨子，讓鴨子張嘴對著腫處呵氣','婢嫗不小心鬆手，鴨子甩著脖子作勢要吞','作者嚇得大哭，這件事成了家人的話柄'],
+    hint:'先是回想，再是出事、治療，接著發生意外，最後變成話柄。「偶釋手」是意外。' },
+  { type:'classify', passage:true, title:'句型鎖', q:'「為」字在文言文裡有不同用法。判斷下列句子裡的「為」。',
+    cats:['表被動（被）','表因果（因此、因為）'],
+    items:[['卵為蚯蚓所哈',0],['二蟲盡為所吞',0],['項為之強',1],['為之怡然稱快',1]],
+    hint:'「為…所…」是固定的被動句型。「項為之強」的「之」指前面提到的事，「為之」是因為這件事。' },
+  { type:'choice', passage:true, title:'態度鎖', q:'最後一句「此皆幼時閒情也」，作者怎麼看待這些童年經歷？',
+    opts:['很後悔，認為這些事是自己的過錯','覺得丟臉，提醒大家不要隨便玩耍','雖有被嚇哭的糗事，仍當作有趣的童年閒情，帶著懷念','覺得這些事毫無意義，不值得再提'], ans:2,
+    explain:'「閒情」呼應第一段的「物外之趣」。糗事成了話柄，也是童年有趣的回憶。',
+    hint:'從「閒情」兩個字判斷。第一段也有一個意思相近的詞。' },
+  { type:'write', title:'創作鎖', q:'最後一道鎖：學沈復，把尋常事物變成奇景。' }
+ ]
+};
+
+/* ===================== 狀態 ===================== */
+const KEY = 'ertongjiqu-escape-v1', KEYSET = 'ertongjiqu-escape-set-v1', KEYQ = 'ertongjiqu-escape-queue-v1', KEYCFG = 'ertongjiqu-escape-cfg-v1';
+const fresh = () => ({team:'',t0:0,penalty:0,hints:0,rooms:{},digits:{},bossStep:0,obj:-1,sentence:'',finishedAt:0,codeOk:false,wrongs:0,cls:'',reported:false});
+function ld(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let S = Object.assign(fresh(), ld(KEY)||{});
+let SET = Object.assign({}, DEFAULT_SET, ld(KEYSET)||{});
+let REMOTE = false, BANKMSG = '';
+const ZH = n => '〇一二三四五六七八九十'[n] || String(n);
+function applyConfig(c){
+  const sc = x => SCENE[x] ? x : 'eye';
+  ROOMS = c.rooms.map(r=>({id:r.id,name:r.name,scene:sc(r.scene),digit:String(r.digit),para:r.para,blurb:r.blurb,steps:r.steps}));
+  BOSS = {id:'boss',name:c.boss.name,scene:sc(c.boss.scene),blurb:c.boss.blurb,steps:c.boss.steps};
+  EXT = c.ext; OBJECTS = c.objects; ORDER = ROOMS.map(r=>r.id); CODE = c.code;
+  SET = Object.assign({}, DEFAULT_SET, c.settings); REMOTE = true;
+}
+const DEV = (()=>{ try{ let d=localStorage.getItem('ertongjiqu-dev'); if(!d){ d=Math.random().toString(36).slice(2,8); localStorage.setItem('ertongjiqu-dev',d); } return d; }catch(e){ return 'nostore'; } })();
+let Q = ld(KEYQ)||[], flushing = false;
+function report(evt,o={}){
+  if(!API) return;
+  Q.push(Object.assign({at:Date.now(),session:SET.session||'',cls:S.cls||'',team:S.team||'',dev:DEV,evt,secs:Math.round(elapsed()/1000)},o));
+  sv(KEYQ,Q); updNet(); flush();
+}
+async function flush(){
+  if(flushing || !Q.length || !API) return;
+  flushing = true; const batch = Q.slice(0,50);
+  try{
+    const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({events:batch})});
+    const j = await r.json();
+    if(j.ok){ Q.splice(0,batch.length); sv(KEYQ,Q); }
+  }catch(e){}
+  flushing = false; updNet();
+}
+function updNet(){ const n=$('#bNet'); if(n){ n.classList.toggle('hide',!Q.length); n.textContent=`⚠ ${Q.length} 筆待上傳`; } }
+setInterval(flush,15000); window.addEventListener('online',flush);
+const save = () => sv(KEY,S), saveSet = () => sv(KEYSET,SET);
+let cur = null;   // 目前步驟的暫時狀態
+let view = 'title';
+
+/* ===================== 小工具 ===================== */
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+const roomById = id => id==='boss'?BOSS:ROOMS.find(r=>r.id===id);
+const fmt = ms => { const s=Math.max(0,Math.floor(ms/1000)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
+const elapsed = () => ((S.finishedAt||Date.now()) - S.t0) + S.penalty*1000;
+function toast(msg,cls=''){ const t=document.createElement('div'); t.className='toast '+cls; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),1900); }
+function shake(){ const c=$('#puz'); if(c){c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');} }
+function hintsLeft(){ return Math.max(0,SET.hints-S.hints); }
+
+/* ===================== 外框：上方列 ===================== */
+function bar(title,{back=true}={}){
+  return `<div class="bar">
+    ${back?`<button class="chip" id="bBack" aria-label="回到房間地圖">‹ 地圖</button>`:''}
+    <div class="t">${esc(title)}</div>
+    <button class="chip ${Q.length?'':'hide'}" id="bNet" style="border-color:var(--gold);color:var(--gold)">⚠ ${Q.length} 筆待上傳</button>
+    <button class="chip time" id="bTime" disabled>${fmt(elapsed())}</button>
+    <button class="chip" id="bHint" ${cur&&cur.step&&cur.step.hint?'':'disabled'}>💡 提示 ${hintsLeft()}</button>
+    ${SET.textAllowed?`<button class="chip" id="bText">📖 課文</button>`:''}
+    <button class="chip" id="bTeacher" aria-label="老師設定" style="min-width:48px;padding:6px 10px;opacity:.55">師</button>
+  </div>`;
+}
+function wireBar(){
+  const b=$('#bBack'); if(b) b.onclick=()=>goHub();
+  const h=$('#bHint'); if(h) h.onclick=useHint;
+  const x=$('#bText'); if(x) x.onclick=()=>openText();
+  $('#bTeacher').onclick=teacherGate;
+  const nb=$('#bNet'); if(nb) nb.onclick=()=>{ toast('重新上傳中…'); flush(); };
+}
+setInterval(()=>{ const t=$('#bTime'); if(t && S.t0 && !S.finishedAt) t.textContent=fmt(elapsed()); },500);
+
+/* ===================== 標題 ===================== */
+function showTitle(){
+  view='title';
+  $('#vTitle').classList.remove('hide'); $('#vGame').classList.add('hide');
+  const row=$('#titleRow');
+  const st=$('#netStatus');
+  st.innerHTML = API ? (REMOTE ? `線上題庫已連線${SET.session?`・場次 ${esc(SET.session)}`:''}` : '') + (BANKMSG?`<span style="color:#ffb4a8">${esc(BANKMSG)}</span>`:'') : '';
+  if(S.t0 && !S.finishedAt){
+    row.innerHTML=`<button class="btn primary" id="bCont">繼續遊戲（${esc(S.team||'未命名小組')}）</button><button class="btn ghost" id="bNew">重新開始</button>`;
+    $('#bCont').onclick=()=>goHub(); $('#bNew').onclick=()=>{ if(confirm('確定要清除進度、重新開始嗎？')){ S=fresh(); save(); showTitle(); } };
+  } else if(S.finishedAt){
+    row.innerHTML=`<button class="btn primary" id="bWin">看通關畫面</button><button class="btn ghost" id="bNew">重新開始</button>`;
+    $('#bWin').onclick=()=>goWin(); $('#bNew').onclick=()=>{ S=fresh(); save(); showTitle(); };
+  } else {
+    row.innerHTML=`<input id="cls" maxlength="8" placeholder="班級（例如：701）" aria-label="班級" inputmode="numeric" style="min-width:180px"><input id="team" maxlength="12" placeholder="組名（例如：第三組）" aria-label="組名"><button class="btn primary" id="bStart">開始解謎</button>`;
+    $('#bStart').onclick=()=>{
+      const cls=$('#cls').value.trim(), team=$('#team').value.trim();
+      if(API && (!cls||!team)) return toast('請填班級和組名，老師才收得到你們的成績','bad');
+      S=fresh(); S.cls=cls; S.team=team; S.t0=Date.now(); save(); report('開始'); goHub(); };
+  }
+}
+
+/* ===================== 房間地圖 ===================== */
+function goHub(){
+  view='hub'; cur=null;
+  $('#vTitle').classList.add('hide'); const g=$('#vGame'); g.classList.remove('hide');
+  const got = ORDER.filter(id=>S.digits[id]!==undefined).length, need = ORDER.length;
+  const doors = ROOMS.map(r=>{
+    const d=S.digits[r.id], done=d!==undefined, prog=S.rooms[r.id]||0;
+    return `<button class="door ${done?'done':''}" data-room="${r.id}"><div class="pic">${SCENE[r.scene]}</div><div class="tx"><div class="nm">${r.name}</div><div class="st">${done?`<span class="key">${d}</span>已解開`:(prog?`進行中（${prog}/${r.steps.length}）`:'尚未進入')}</div></div></button>`;
+  }).join('');
+  g.innerHTML = bar('房間地圖',{back:false}) + `
+   <div class="card" style="margin-bottom:18px"><h2>${ROOMS.length} 間房間，任選順序</h2><div class="muted">每間解開後會得到一枚數字碎片。寶盒要<b>依課文段落順序</b>輸入，所以要記得每間房對應哪一段。</div></div>
+   <div class="hub-grid">${doors}</div>
+   <div class="chest"><div style="font-size:56px">🧰</div><div><h2>寶盒密碼鎖</h2><p>${got<need?`還差 ${need-got} 枚數字碎片`:'碎片都到手了，可以開鎖'}</p></div><button class="btn primary" id="bChest" ${got<need?'disabled':''}>輸入密碼</button></div>`;
+  wireBar();
+  g.querySelectorAll('.door').forEach(b=>b.onclick=()=>goRoom(b.dataset.room));
+  $('#bChest').onclick=goChest;
+}
+
+/* ===================== 房間與步驟 ===================== */
+function goRoom(id){
+  const r=roomById(id); view='room';
+  let idx = id==='boss' ? (S.bossStep||0) : (S.rooms[id]||0);
+  if(id!=='boss' && S.digits[id]!==undefined){ return roomClear(r); }
+  if(idx>=r.steps.length) idx=r.steps.length-1;
+  startStep(r,idx);
+}
+function startStep(r,idx){
+  const step=r.steps[idx];
+  cur={room:r,idx,step,wrong:0,hintText:'',solved:false,lockUntil:0,st:null};
+  if(step.type==='match'){
+    cur.st={L:shuffle(step.pairs.map((p,i)=>({id:i,t:p[0]}))),
+            R:shuffle([...step.pairs.map((p,i)=>({id:i,t:p[1]})),...(step.extras||[]).map(t=>({id:-1,t}))]),
+            sel:null,done:new Set()};
+  } else if(step.type==='order'){
+    cur.st={pool:shuffle(step.items.map((t,i)=>({id:i,t}))),slots:step.items.map(()=>null),fb:''};
+  } else if(step.type==='classify'){
+    cur.st={items:shuffle(step.items.map((x,i)=>({id:i,t:x[0],c:x[1]}))),pick:{},fb:''};
+  } else if(step.type==='choice'){
+    cur.st={opts:shuffle(step.opts.map((t,i)=>({id:i,t}))),off:new Set()};
+  } else if(step.type==='digit'){
+    cur.st={v:''};
+  } else if(step.type==='write'){
+    if(S.obj<0){ S.obj=Math.floor(Math.random()*OBJECTS.length); save(); }
+    cur.st={fb:''};
+  }
+  draw();
+}
+function draw(){
+  const {room:r,idx,step}=cur;
+  const g=$('#vGame'); $('#vTitle').classList.add('hide'); g.classList.remove('hide');
+  const dots = r.steps.map((_,i)=>`<i class="${i<idx?'on':i===idx?'now':''}"></i>`).join('');
+  g.innerHTML = bar(r.name) + `<div class="room">
+    <aside class="side">${SCENE[r.scene]}<p>${r.blurb}</p><div class="dots">${dots}</div></aside>
+    <section class="card" id="puz"><span class="badge">第 ${idx+1} 道鎖・${esc(step.title)}</span>
+      <div class="qa">${step.q}</div>
+      ${step.passage?extPassage():''}
+      <div id="body"></div>
+      ${cur.hintText?`<div class="hintbox">💡 ${esc(cur.hintText)}</div>`:''}
+      <div id="fb"></div>
+    </section></div>`;
+  wireBar();
+  const ps=$('#pass'); if(ps) ps.onclick=e=>{ const b=e.target.closest('.fn'); if(!b) return; const nb=$('#pnote'); nb.classList.remove('hide'); nb.innerHTML=`<b>注${b.textContent}</b>　${esc(EXT.notes[b.dataset.e])}`; };
+  ({match:dMatch,order:dOrder,classify:dClassify,choice:dChoice,digit:dDigit,write:dWrite})[step.type]();
+  if(cur.lockUntil>Date.now()) showLock();
+}
+
+function extPassage(){
+  const t=esc(EXT.text).replace(/\[(\d+)\]/g,(m,n)=>`<button class="fn" data-e="${n}" aria-label="注釋${n}">${n}</button>`);
+  return `<div id="pass" class="passage"><div class="muted" style="margin-bottom:4px">《浮生六記・閒情記趣》接在課文後面的一段。點紅色數字看注釋。</div><div class="pt">${t}</div><div id="pnote" class="notebox hide" style="position:static;margin-top:10px;border-radius:10px"></div></div>`;
+}
+/* ----- 答錯、提示、鎖定 ----- */
+function penalize(why){
+  S.penalty+=SET.wrongCost; S.wrongs=(S.wrongs||0)+1; save(); cur.wrong++;
+  toast(`✗ ${why||'答錯了'}　+${SET.wrongCost} 秒`,'bad'); shake();
+  if(cur.wrong%SET.lockAfter===0){ cur.lockUntil=Date.now()+SET.lockSecs*1000; showLock(); }
+}
+function showLock(){
+  const p=$('#puz'); if(!p) return; const old=$('.lock',p); if(old) old.remove();
+  const d=document.createElement('div'); d.className='lock'; p.appendChild(d);
+  const upd=()=>{ const s=Math.ceil((cur.lockUntil-Date.now())/1000); if(s<=0){ d.remove(); clearInterval(iv); } else d.innerHTML=`<div><div>鎖頭卡住了，連錯太多次。<br>先和組員討論一下。</div><b>${s}</b></div>`; };
+  const iv=setInterval(upd,250); upd();
+}
+function useHint(){
+  if(!cur||!cur.step||!cur.step.hint||cur.solved) return;
+  if(cur.hintText) return toast('這一題的提示已經打開了');
+  if(S.hints>=SET.hints) return toast('提示用完了，靠自己吧');
+  S.hints++; S.penalty+=SET.hintCost; save(); cur.hintText=cur.step.hint;
+  toast(`💡 使用提示　+${SET.hintCost} 秒`); if(cur.redraw) cur.redraw(); else draw();
+}
+function solved(msg){
+  cur.solved=true;
+  report('解鎖',{room:cur.room.name,step:`${cur.idx+1} ${cur.step.title}`,wrong:cur.wrong,hint:cur.hintText?1:0});
+  const last = cur.idx>=cur.room.steps.length-1;
+  $('#fb').innerHTML = `<div class="ok">✓ ${msg||'解開了！'}</div><div class="actions"><button class="btn primary" id="bNext">${last?'完成這間房':'下一道鎖'}</button></div>`;
+  $('#bNext').onclick=()=>{
+    if(cur.room.id==='boss'){ S.bossStep=cur.idx+1; save(); startStep(cur.room,cur.idx+1); return; }
+    S.rooms[cur.room.id]=cur.idx+1; save();
+    if(last){ roomClear(cur.room); } else startStep(cur.room,cur.idx+1);
+  };
+  const hb=$('#bHint'); if(hb) hb.disabled=true;
+}
+const locked = () => cur.lockUntil>Date.now();
+
+/* ----- 配對 ----- */
+function dMatch(){
+  const s=cur.st;
+  $('#body').innerHTML=`<div class="cols"><div>${s.L.map((x,i)=>`<button class="pick ${s.done.has(x.id)?'done':''} ${s.sel===i?'sel':''}" data-l="${i}">${esc(x.t)}</button>`).join('')}</div>
+   <div>${s.R.map((x,j)=>`<button class="pick ${x.id>=0&&s.done.has(x.id)?'done':''}" data-r="${j}">${esc(x.t)}</button>`).join('')}</div></div>`;
+  $('#body').onclick=e=>{
+    const b=e.target.closest('.pick'); if(!b||locked()||cur.solved) return;
+    if(b.dataset.l!==undefined){ s.sel = (s.sel===+b.dataset.l)?null:+b.dataset.l; dMatch(); return; }
+    if(b.dataset.r!==undefined){
+      if(s.sel===null) return toast('先點左邊的詞語');
+      const L=s.L[s.sel], R=s.R[+b.dataset.r];
+      if(R.id===L.id){ s.done.add(L.id); s.sel=null; dMatch(); if(s.done.size===cur.step.pairs.length) solved('全部配對成功！'); }
+      else { s.sel=null; penalize('配錯了'); dMatch(); }
+    }
+  };
+}
+/* ----- 排序 ----- */
+function dOrder(){
+  const s=cur.st, n=s.slots.length, full=s.slots.every(x=>x);
+  $('#body').innerHTML=`<div class="slots">${s.slots.map((x,i)=>`<div class="slot"><span class="n">${i+1}</span>${x?`<button class="pick" data-s="${i}">${esc(x.t)}</button>`:`<span class="muted">點下方片段放進來</span>`}</div>`).join('')}</div>
+   <div class="pool">${s.pool.map((x,i)=>`<button class="pick" data-p="${i}">${esc(x.t)}</button>`).join('')}</div>
+   ${s.fb?`<div class="bad">${s.fb}</div>`:''}
+   <div class="actions"><button class="btn primary" id="bChk" ${full&&!cur.solved?'':'disabled'}>確認順序</button></div>`;
+  $('#body').onclick=e=>{
+    if(locked()||cur.solved) return;
+    const b=e.target.closest('.pick');
+    if(b){
+      if(b.dataset.p!==undefined){ const k=s.slots.indexOf(null); if(k<0) return; s.slots[k]=s.pool.splice(+b.dataset.p,1)[0]; s.fb=''; dOrder(); }
+      else if(b.dataset.s!==undefined){ s.pool.push(s.slots[+b.dataset.s]); s.slots[+b.dataset.s]=null; s.fb=''; dOrder(); }
+    }
+    if(e.target.id==='bChk'){
+      const k=s.slots.filter((x,i)=>x.id===i).length;
+      if(k===n){ dOrder(); solved('順序正確！'); }
+      else { s.fb=`有 ${k} 個位置是對的，再調整看看。`; penalize('順序不對'); dOrder(); }
+    }
+  };
+}
+/* ----- 分類 ----- */
+function dClassify(){
+  const s=cur.st, step=cur.step, all=s.items.every(x=>s.pick[x.id]!==undefined);
+  $('#body').innerHTML=s.items.map(x=>`<div class="crow"><div>${esc(x.t)}</div><div class="cs">${step.cats.map((c,k)=>`<button data-i="${x.id}" data-c="${k}" class="${s.pick[x.id]===k?'on':''}">${esc(c)}</button>`).join('')}</div></div>`).join('')
+   +(s.fb?`<div class="bad">${s.fb}</div>`:'')+`<div class="actions"><button class="btn primary" id="bChk" ${all&&!cur.solved?'':'disabled'}>確認分類</button></div>`;
+  $('#body').onclick=e=>{
+    if(locked()||cur.solved) return;
+    const b=e.target.closest('button[data-c]');
+    if(b){ s.pick[+b.dataset.i]=+b.dataset.c; s.fb=''; dClassify(); }
+    if(e.target.id==='bChk'){
+      const w=s.items.filter(x=>s.pick[x.id]!==x.c).length;
+      if(w===0){ dClassify(); solved('分類全對！'); }
+      else { s.fb=`有 ${w} 項分錯了。`; penalize('分類有誤'); dClassify(); }
+    }
+  };
+}
+/* ----- 選擇 ----- */
+function dChoice(){
+  const s=cur.st, step=cur.step;
+  $('#body').innerHTML=s.opts.map((o,i)=>`<button class="pick ${s.off.has(o.id)?'off':''} ${cur.solved&&o.id===step.ans?'right':''}" data-o="${i}">${esc(o.t)}</button>`).join('');
+  $('#body').onclick=e=>{
+    const b=e.target.closest('.pick'); if(!b||locked()||cur.solved) return;
+    const o=s.opts[+b.dataset.o];
+    if(o.id===step.ans){ cur.solved=true; dChoice(); solved(step.explain); }
+    else { s.off.add(o.id); penalize('不是這個'); dChoice(); }
+  };
+}
+/* ----- 數字 ----- */
+function dDigit(){
+  const s=cur.st;
+  $('#body').innerHTML=`<div class="disp"><div><b>${s.v||'?'}</b></div></div>
+   <div class="keypad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</button>`).join('')}</div>
+   <div class="actions"><button class="btn" id="bClr">清除</button><button class="btn primary" id="bChk" ${s.v&&!cur.solved?'':'disabled'}>轉動鎖頭</button></div>`;
+  $('#body').onclick=e=>{
+    if(locked()||cur.solved) return;
+    const k=e.target.closest('button[data-k]');
+    if(k){ s.v=k.dataset.k; dDigit(); }
+    if(e.target.id==='bClr'){ s.v=''; dDigit(); }
+    if(e.target.id==='bChk'){
+      if(s.v===cur.step.ans){ S.digits[cur.room.id]=cur.room.digit; save(); cur.solved=true; dDigit(); solved('喀擦！你得到一枚數字碎片'); }
+      else { s.v=''; penalize('數字不對'); dDigit(); }
+    }
+  };
+}
+function roomClear(r){
+  view='clear'; const g=$('#vGame');
+  g.innerHTML=bar(r.name)+`<div class="card" style="text-align:center;max-width:620px;margin:20px auto"><div class="muted">這間房解開了，你得到數字碎片</div>
+   <div style="font-family:var(--serif);font-weight:900;font-size:140px;line-height:1.1;color:var(--crane)">${r.digit}</div>
+   <div class="hintbox" style="text-align:left">這是課文的哪一段？寫在紙上記下來。寶盒要依段落順序輸入。</div>
+   <div class="actions" style="justify-content:center"><button class="btn primary" id="bHub">回房間地圖</button></div></div>`;
+  wireBar(); $('#bHub').onclick=goHub;
+}
+
+/* ===================== 寶盒密碼 ===================== */
+function goChest(){
+  view='chest'; cur={step:{hint:'每個房間的內容，都出現在課文的某一段。用「📖 課文」對照，分段後再排順序。'},wrong:0,lockUntil:0,hintText:'',solved:false,room:{steps:[]},idx:0};
+  const g=$('#vGame');
+  const n=ORDER.length; const chips=ROOMS.map(r=>`<div class="muted" style="display:inline-block;margin:0 14px 6px 0"><span class="key" style="width:38px;height:38px;font-size:22px">${S.digits[r.id]}</span>${r.name}</div>`).join('');
+  cur.st={v:''};
+  const draw2=()=>{
+    const s=cur.st;
+    g.innerHTML=bar('寶盒密碼鎖')+`<div class="card" id="puz"><span class="badge">最後的鎖</span>
+     <div class="qa">${n} 枚碎片依<b>課文段落順序</b>排好，輸入 ${n} 位數密碼。</div>
+     <div style="margin-bottom:8px">${chips}</div>
+     <div class="disp">${ROOMS.map((r,i)=>`<div><b>${s.v[i]||'?'}</b><small>第${ZH(r.para)}段</small></div>`).join('')}</div>
+     <div class="keypad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</button>`).join('')}</div>
+     ${cur.hintText?`<div class="hintbox">💡 ${esc(cur.hintText)}</div>`:''}
+     <div class="actions"><button class="btn" id="bClr">清除</button><button class="btn primary" id="bChk" ${s.v.length===n?'':'disabled'}>打開寶盒</button></div></div>`;
+    wireBar(); cur.redraw=draw2;
+    $('#puz').onclick=e=>{
+      if(locked()) return;
+      const k=e.target.closest('button[data-k]');
+      if(k&&s.v.length<n){ s.v+=k.dataset.k; draw2(); }
+      if(e.target.id==='bClr'){ s.v=''; draw2(); }
+      if(e.target.id==='bChk'){
+        if(s.v===CODE){ S.codeOk=true; save(); report('開寶盒',{wrong:cur.wrong,hint:cur.hintText?1:0}); goRoom('boss'); }
+        else { s.v=''; penalize('密碼不對'); draw2(); }
+      }
+    };
+    if(locked()) showLock();
+  };
+  draw2();
+}
+
+/* ===================== 終章：創作 ===================== */
+function dWrite(){
+  const o=OBJECTS[S.obj], s=cur.st;
+  $('#body').innerHTML=`<div class="qa" style="margin-top:-6px">請替 <span class="objtag">${esc(o.show)}</span> 寫一句話，用「誇飾」或「譬喻」，讓它變成奇景。</div>
+   <div class="muted" style="margin-bottom:8px">要求：至少 20 個字，句子裡要有「${esc(o.key)}」。<br>參考：夏蚊成雷，私擬作群鶴舞空。</div>
+   <textarea class="wr" id="sent" maxlength="120" placeholder="在這裡寫你的句子">${esc(S.sentence)}</textarea>
+   <div class="muted"><span id="cnt">0</span> 字</div>
+   ${s.fb?`<div class="bad">${s.fb}</div>`:''}
+   <div class="actions"><button class="btn primary" id="bSend">寫好了，找老師驗收</button></div>`;
+  const ta=$('#sent'), cnt=$('#cnt'); cnt.textContent=[...ta.value].length;
+  ta.oninput=()=>{ S.sentence=ta.value; cnt.textContent=[...ta.value].length; save(); };
+  $('#bSend').onclick=()=>{
+    const v=ta.value.trim(); S.sentence=v; save();
+    if([...v].length<20){ s.fb='還不到 20 個字，再多寫一點畫面。'; return dWrite(); }
+    if(!v.includes(o.key)){ s.fb=`句子裡要有「${o.key}」。`; return dWrite(); }
+    teacherPin('老師驗收',`請老師看看這句話有沒有用到誇飾或譬喻，通過就輸入老師密碼。<div class="sentence" style="margin-top:12px">${esc(v)}</div>`,()=>{ S.finishedAt=Date.now(); save();
+      report('通關',{room:'終章',step:'創作',wrong:cur.wrong,timeText:fmt(elapsed()),hints:S.hints,wrongs:S.wrongs||0,stars:starsOf(),text:S.sentence}); goWin(); });
+  };
+}
+
+/* ===================== 通關 ===================== */
+function starsOf(){ const m=elapsed()/60000; return m<=SET.starGold?3:m<=SET.starSilver?2:1; }
+function goWin(){
+  view='win'; cur=null;
+  $('#vTitle').classList.add('hide'); const g=$('#vGame'); g.classList.remove('hide');
+  const stars=starsOf();
+  g.innerHTML=`<div class="win"><div class="seal">逃出</div><h1>${esc(S.team||'你們')}　成功逃脫！</h1>
+   <p style="color:#bcd3dc;font-size:22px;font-family:var(--serif)">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}　你們也用想像力，把平凡的一天變成了奇景。</p>
+   <div class="stats"><div><b>${fmt(elapsed())}</b>總時間（含罰時）</div><div><b>${S.hints}</b>使用提示</div><div><b>${S.wrongs||0}</b>答錯次數</div></div>
+   ${S.sentence?`<div class="sentence">${esc(S.sentence)}</div><p style="color:#bcd3dc;font-size:17px">這是你們的創作，請截圖給老師。</p>`:''}
+   <div class="actions" style="justify-content:center"><button class="btn ghost" id="bAgain">回標題</button></div></div>`;
+  $('#bAgain').onclick=showTitle;
+}
+
+/* ===================== 課文抽屜 ===================== */
+function openText(){
+  if(!SET.textAllowed) return;
+  const d=document.createElement('div'); d.className='drawer';
+  const body=PARAS.map((p,i)=>`<p class="para"><span class="pn">第${ZH(i+1)}段</span>${esc(p).replace(/[①-⑳]/g,m=>`<button class="fn" data-n="${m}" aria-label="注釋${m.charCodeAt(0)-0x2460+1}">${m.charCodeAt(0)-0x2460+1}</button>`)}</p>`).join('');
+  d.innerHTML=`<button class="chip" style="color:var(--ink);border-color:var(--ink);float:right" id="xClose">關閉</button><h3>兒時記趣　沈復</h3><div class="muted" style="margin-bottom:12px">點紅色數字看注釋。翻書時，計時仍在跑。</div>${body}<div class="notebox hide" id="nb"></div>`;
+  document.body.appendChild(d);
+  $('#xClose',d).onclick=()=>d.remove();
+  d.onclick=e=>{ const b=e.target.closest('.fn'); if(!b) return; const nb=$('#nb',d); nb.classList.remove('hide'); nb.innerHTML=`<b>注${b.textContent}</b>　${esc(NOTES[b.dataset.n])}`; };
+}
+
+/* ===================== 老師功能 ===================== */
+function teacherPin(title,html,onOk){
+  const m=document.createElement('div'); m.className='modal';
+  m.innerHTML=`<div class="card"><h2>${esc(title)}</h2><div>${html||''}</div><label style="margin-top:14px">老師密碼<input type="password" id="pin" inputmode="numeric" style="font:inherit;padding:10px;border-radius:10px;border:2px solid var(--net2);width:160px"></label><div id="pe" class="muted" style="color:var(--crane);min-height:26px"></div><div class="actions"><button class="btn" id="pc">取消</button><button class="btn primary" id="po">確認</button></div></div>`;
+  document.body.appendChild(m);
+  $('#pc',m).onclick=()=>m.remove();
+  $('#po',m).onclick=()=>{ if($('#pin',m).value===SET.pin){ m.remove(); onOk(); } else $('#pe',m).textContent='密碼不對'; };
+  setTimeout(()=>$('#pin',m).focus(),50);
+}
+function teacherGate(){ teacherPin('老師設定','輸入密碼後可調整規則、查看答案。',teacherPanel); }
+function teacherPanel(){
+  const m=document.createElement('div'); m.className='modal';
+  const ans=ROOMS.map(r=>`${esc(r.name)} <b>${esc(r.digit)}</b>（第${ZH(r.para)}段）`).join('<br>');
+  const form = REMOTE ? `<div class="ok">規則與題目由<b>線上試算表</b>控制。要修改，請到試算表的「設定」「題庫」分頁，改完後學生重新整理頁面即可。<br>場次代碼：<b>${esc(SET.session||'（未設定）')}</b></div>` : `
+   <label>允許翻課文（關閉＝閉書模式）<input type="checkbox" id="sTxt" ${SET.textAllowed?'checked':''}></label>
+   <label>提示次數（全場）<input type="number" id="sHint" min="0" max="9" value="${SET.hints}"></label>
+   <label>答錯罰時（秒）<input type="number" id="sWrong" min="0" max="60" value="${SET.wrongCost}"></label>
+   <label>提示罰時（秒）<input type="number" id="sCost" min="0" max="120" value="${SET.hintCost}"></label>
+   <label>老師密碼<input type="text" id="sPin" value="${esc(SET.pin)}" style="font:inherit;width:110px;padding:8px;border-radius:8px;border:2px solid var(--net2)"></label>`;
+  m.innerHTML=`<div class="card" style="max-height:92vh;overflow:auto"><h2>老師設定</h2>${form}
+   <div class="hintbox"><b>答案速查</b><br>${ans}<br>寶盒密碼：<b>${esc(CODE)}</b>。終章創作由老師密碼驗收。</div>
+   ${API?`<div class="muted">這台平板：${Q.length?`<b style="color:var(--crane)">${Q.length} 筆紀錄還沒上傳</b>`:'紀錄都已上傳'}（裝置代碼 ${DEV}）</div>`:'<div class="muted">離線模式：沒有設定後台網址，不會回傳成績。</div>'}
+   <div class="actions">${REMOTE?'':'<button class="btn primary" id="sOk">儲存</button>'}<button class="btn" id="sCancel">關閉</button><button class="btn" id="sReset" style="margin-left:auto">清除本機進度</button></div></div>`;
+  document.body.appendChild(m);
+  $('#sCancel',m).onclick=()=>m.remove();
+  const ok=$('#sOk',m);
+  if(ok) ok.onclick=()=>{ SET.textAllowed=$('#sTxt',m).checked; SET.hints=+$('#sHint',m).value||0; SET.wrongCost=+$('#sWrong',m).value||0; SET.hintCost=+$('#sCost',m).value||0; SET.pin=$('#sPin',m).value||'1234'; saveSet(); m.remove(); toast('已儲存'); if(view==='hub') goHub(); else if(cur&&cur.room&&cur.room.steps.length) draw(); else if(view==='chest') goChest(); };
+  $('#sReset',m).onclick=()=>{ if(Q.length && !confirm(`還有 ${Q.length} 筆紀錄沒上傳，清除進度不會刪掉它們，但請確認網路正常。繼續？`)) return; if(confirm('清除這台平板的遊戲進度？')){ S=fresh(); save(); m.remove(); showTitle(); } };
+}
+
+/* ===================== 啟動 ===================== */
+async function boot(){
+  if(API){
+    $('#titleRow').innerHTML='<span style="color:#bcd3dc">正在載入題庫…</span>';
+    let c=null;
+    try{
+      const ctl = typeof AbortController!=='undefined' ? new AbortController() : null;
+      const tm = ctl ? setTimeout(()=>ctl.abort(),12000) : 0;
+      const r = await fetch(API,{cache:'no-store',signal:ctl?ctl.signal:undefined}); clearTimeout(tm);
+      c = await r.json();
+      if(c && c.ok) sv(KEYCFG,c);
+      else { BANKMSG='線上題庫有錯誤，請老師在試算表執行「檢查題庫」。'+((c&&c.errors||[]).slice(0,2).join('；')); c=null; }
+    }catch(e){ BANKMSG='連不到線上題庫。'; }
+    if(!c){ const old=ld(KEYCFG); if(old&&old.ok){ c=old; BANKMSG+='暫用上次下載的題目，成績會先存在平板上。'; } else BANKMSG+='改用內建題目。'; }
+    if(c) try{ applyConfig(c); }catch(e){ BANKMSG='題庫格式無法讀取，改用內建題目。'; }
+  }
+  if(S.finishedAt) goWin(); else if(S.t0) goHub(); else showTitle();
+  if(BANKMSG && view!=='title') toast(BANKMSG,'bad');
+  flush();
+}
+boot();
+</script>
+</body>
+</html>
